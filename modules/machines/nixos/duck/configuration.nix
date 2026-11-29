@@ -241,8 +241,12 @@ in {
     user = hl.user;
     group = hl.group;
     percentageFree = 60;
+    # The mover hands everything else on both pools to the share account. The
+    # pgBackRest repository must stay with its own account, or archy's Postgres
+    # servers can no longer write WAL or backups to it.
     excludedPaths =
-      map (name: "Backups/TimeMachine/${name}") timeMachineClients;
+      map (name: "Backups/TimeMachine/${name}") timeMachineClients
+      ++ [ "pgbackrest" ];
   };
 
   # Encrypted client repositories belong to the SSH backup account, not

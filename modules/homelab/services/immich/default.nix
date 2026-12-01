@@ -75,7 +75,8 @@ in {
     };
     virtualisation.oci-containers.containers.immich-ml-cuda =
       lib.mkIf cfg.cudaMachineLearning.enable {
-        image = "ghcr.io/immich-app/immich-machine-learning:v${config.services.immich.package.version}-cuda";
+        image =
+          "ghcr.io/immich-app/immich-machine-learning:v${config.services.immich.package.version}-cuda";
         devices = [ "nvidia.com/gpu=0" ];
         ports = [ "127.0.0.1:3004:3003" ];
         volumes = [ "immich-ml-cuda-models:/cache" ];

@@ -80,7 +80,13 @@ in {
         devices = [ "nvidia.com/gpu=0" ];
         ports = [ "127.0.0.1:3004:3003" ];
         volumes = [ "immich-ml-cuda-models:/cache" ];
-        environment.MACHINE_LEARNING_MODEL_REVISION = modelRevision;
+        extraOptions = [ "--memory=3g" ];
+        environment = {
+          MACHINE_LEARNING_MODEL_REVISION = modelRevision;
+          MACHINE_LEARNING_REQUEST_THREADS = "1";
+          MACHINE_LEARNING_MAX_BATCH_SIZE__OCR = "2";
+          MACHINE_LEARNING_MODEL_TTL = "60";
+        };
       };
     systemd.services = {
       immich-server.serviceConfig.RequiresMountsFor = [ cfg.mediaDir ];

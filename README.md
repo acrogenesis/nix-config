@@ -118,6 +118,11 @@ Duck uses the tested `nixos-unstable` channel. GitHub refreshes `flake.lock`
 daily, while the host pulls and rebuilds on Saturdays at 02:30 Monterrey time.
 A newer lock in Git does not mean the running system has been upgraded.
 
+Duck's Immich CUDA worker runs in Podman on `127.0.0.1:3004`. Its image follows
+the Immich server version, and both workers use the same model revision. After
+verifying a CUDA inference, put `http://127.0.0.1:3004` first in Immich's
+Machine Learning URLs and keep `http://localhost:3003` as the CPU fallback.
+
 Auxiliary stable inputs track the supported 26.05 releases. Nixvim follows the
 matching stable or unstable package set for each host, and Refun uses Duck's
 maintained unstable input instead of its former 24.11 dependencies.

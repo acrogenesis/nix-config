@@ -2,10 +2,14 @@
 let
   cfg = config.homelab.services.immich;
   homelab = config.homelab;
+  modelRevision = "main";
+  nvidiaCdiService = "nvidia-container-toolkit-cdi-generator.service";
 in {
   options.homelab.services.immich = {
     enable =
       lib.mkEnableOption "Self-hosted photo and video management solution";
+    cudaMachineLearning.enable =
+      lib.mkEnableOption "Immich machine learning with NVIDIA CUDA";
     user = lib.mkOption {
       default = "immich";
       type = lib.types.str;
@@ -66,7 +70,17 @@ in {
       enable = true;
       port = 2283;
       mediaLocation = "${cfg.mediaDir}";
+      machine-learning.environment.MACHINE_LEARNING_MODEL_REVISION =
+        lib.mkIf cfg.cudaMachineLearning.enable modelRevision;
     };
+    virtualisation.oci-containers.containers.immich-ml-cuda =
+      lib.mkIf cfg.cudaMachineLearning.enable {
+        image = "ghcr.io/immich-app/immich-machine-learning:v${config.services.immich.package.version}-cuda";
+        devices = [ "nvidia.com/gpu=0" ];
+        ports = [ "127.0.0.1:3004:3003" ];
+        volumes = [ "immich-ml-cuda-models:/cache" ];
+        environment.MACHINE_LEARNING_MODEL_REVISION = modelRevision;
+      };
     systemd.services = {
       immich-server.serviceConfig.RequiresMountsFor = [ cfg.mediaDir ];
       immich-server.serviceConfig.DeviceAllow = [
@@ -80,6 +94,10 @@ in {
       immich-server.serviceConfig.PrivateDevices = lib.mkForce false;
       immich-machine-learning.serviceConfig.Environment =
         [ "MPLCONFIGDIR=/var/cache/immich-machine-learning/matplotlib" ];
+      podman-immich-ml-cuda = lib.mkIf cfg.cudaMachineLearning.enable {
+        requires = [ nvidiaCdiService ];
+        after = [ nvidiaCdiService ];
+      };
     };
     services.caddy.virtualHosts."${cfg.url}" = {
       useACMEHost = homelab.baseDomain;

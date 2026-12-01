@@ -117,6 +117,7 @@ in {
       };
       immich = {
         enable = true;
+        cudaMachineLearning.enable = true;
         mediaDir = "${hl.mounts.merged}/Media/Photos";
       };
       invoiceplane = { enable = false; };

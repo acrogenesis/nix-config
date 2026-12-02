@@ -29,11 +29,6 @@ let
   bridgeInterface = "br0";
   bridgeInterfaces = lib.unique [ primaryInterface secondaryInterface ];
   duckMacAddress = lan.reservations.duck.MACAddress;
-  bootCheck = pkgs.writeShellApplication {
-    name = "duck-boot-check";
-    runtimeInputs = [ pkgs.coreutils ];
-    text = builtins.readFile ../../../../bin/duck-boot-check.sh;
-  };
 in {
   services.prometheus.exporters.shellyplug.targets = [ ];
   services.udev.extraRules = ''
@@ -232,11 +227,28 @@ in {
   '';
 
   system.autoUpgrade.enable = true;
-  system.preSwitchChecks.duckBoot = ''
-    case "$2" in
-      check|switch|test) ${lib.getExe bootCheck} /run/booted-system "$1" ;;
-    esac
-  '';
+  system.preSwitchChecks.duckBoot =
+    let readlink = lib.getExe' pkgs.coreutils "readlink";
+    in ''
+      case "$2" in
+        check|switch|test)
+          for artifact in kernel kernel-modules initrd; do
+            if ! booted=$(${readlink} -e -- "/run/booted-system/$artifact") ||
+               ! candidate=$(${readlink} -e -- "$1/$artifact"); then
+              printf 'Could not resolve %s in both Duck generations.\n' "$artifact" >&2
+              exit 1
+            fi
+            if [[ "$booted" != "$candidate" ]]; then
+              printf 'Duck needs to reboot to load the new %s.\n' "$artifact" >&2
+              printf '%s\n' \
+                'Stage the update with the following command, then reboot Duck.' \
+                '  sudo nixos-rebuild boot --flake /etc/nixos#duck --accept-flake-config' >&2
+              exit 1
+            fi
+          done
+          ;;
+      esac
+    '';
 
   services.withings2intervals = {
     enable = false;

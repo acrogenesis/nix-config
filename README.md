@@ -177,13 +177,24 @@ In particular:
   old cluster and persistent backups until all database clients are verified;
   changing the package or data-directory option alone does not migrate data.
 
-Validate with `nix flake check --accept-flake-config` before `just deploy duck`.
-The deploy command stages the new generation for reboot when the kernel, initrd,
-or kernel modules (including NVIDIA) change. Other updates switch live. For a
-manual deployment that changes those files, use `nixos-rebuild boot` and reboot
-at a suitable time. After a reboot, check `nvidia-smi` and the
-`podman-immich-ml-cuda` unit. Container tags are refreshed on service start.
-Verify the running image digests after deployment.
+Validate with `nix flake check --accept-flake-config`. Pull the changes into
+`/etc/nixos` on Duck and run the usual live update command.
+
+```sh
+sudo nixos-rebuild switch --flake /etc/nixos#duck --accept-flake-config
+```
+
+If the kernel, initrd, or kernel modules (including NVIDIA) differ from the booted
+generation, a pre-switch check stops the live activation. Stage the update with
+this command and reboot Duck when convenient.
+
+```sh
+sudo nixos-rebuild boot --flake /etc/nixos#duck --accept-flake-config
+```
+
+After rebooting, check `nvidia-smi` and the `podman-immich-ml-cuda` unit. Container
+tags are refreshed on service start. Verify the running image digests after
+deployment.
 
 ## Installation runbook (NixOS)
 

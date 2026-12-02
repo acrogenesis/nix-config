@@ -177,8 +177,12 @@ In particular:
   old cluster and persistent backups until all database clients are verified;
   changing the package or data-directory option alone does not migrate data.
 
-Validate with `nix flake check --accept-flake-config`. Pull the changes into
-`/etc/nixos` on Duck and run the usual live update command.
+Validate with `nix flake check --accept-flake-config`. On a Linux machine with
+Docker, run `./bin/nix-docker check` to validate without installing Nix. See the
+[local Nix checks](AGENTS.md#local-nix-checks) for the private checkout and ARM64
+details.
+
+Pull the changes into `/etc/nixos` on Duck and run the usual live update command.
 
 ```sh
 sudo nixos-rebuild switch --flake /etc/nixos#duck --accept-flake-config

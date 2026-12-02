@@ -1,7 +1,36 @@
 # AGENTS Checklist & Notes
 
 Remember you are not connected to the homelab directly, if you need to run any commands on #duck ask me to run it for you.
-Check `/nix/var/nix/profiles/default/bin/nix flake check --accept-flake-config` passes before finishing tasks.
+
+## Local Nix checks
+
+Run `nix flake check --accept-flake-config` before finishing tasks. On machy or
+another Linux machine without Nix, use the repository's Docker wrapper.
+
+```sh
+./bin/nix-docker check
+```
+
+The wrapper uses the official Nix image for the Docker host's architecture and
+mounts this repository and the actual private `../nix-private` checkout
+read-only. Set `NIX_PRIVATE_DIR` if the private checkout is elsewhere. To check
+the locked inputs, use the private revision recorded in `flake.lock`. The
+`check` shortcut supplies that checkout as the `secrets` input without writing
+the lock file. Docker removes the container and its Nix store after each run.
+
+On ARM64, the default check evaluates Duck's NixOS configuration and skips the
+x86-64-specific checks. From machy, you can evaluate those checks with the
+following command.
+
+```sh
+./bin/nix-docker check --system x86_64-linux --no-build
+```
+
+Use Duck or x86-64 CI for native builds. Arguments other than the `check`
+shortcut go straight to `nix`. For example, `./bin/nix-docker --version` reports
+the CLI version. For other flake commands that need the private input, pass
+`--override-input secrets path:/secrets --no-write-lock-file` and use
+`path:/workspace` as the flake reference.
 
 ## Documentation hygiene
 

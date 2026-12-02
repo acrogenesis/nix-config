@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
+private_dir=${NIX_PRIVATE_DIR:-"$repo_dir/../nix-private"}
+
+mounts=(--mount "type=bind,source=$repo_dir,target=/workspace,readonly")
+if [[ -d "$private_dir" ]]; then
+  private_dir=$(cd -- "$private_dir" && pwd -P)
+  mounts+=(--mount "type=bind,source=$private_dir,target=/secrets,readonly")
+elif [[ ${1:-} == check ]]; then
+  printf 'Private checkout not found at %s. Set NIX_PRIVATE_DIR to its location.\n' "$private_dir" >&2
+  exit 1
+fi
+
+if [[ ${1:-} == check ]]; then
+  shift
+  set -- flake check --accept-flake-config --no-write-lock-file \
+    --override-input secrets path:/secrets "$@" path:/workspace
+fi
+
+exec docker run --rm "${mounts[@]}" --workdir /workspace \
+  --env NIX_CONFIG=$'experimental-features = nix-command flakes\nsandbox = false' \
+  docker.io/nixos/nix:2.36.0 nix "$@"

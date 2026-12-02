@@ -29,6 +29,11 @@ let
   bridgeInterface = "br0";
   bridgeInterfaces = lib.unique [ primaryInterface secondaryInterface ];
   duckMacAddress = lan.reservations.duck.MACAddress;
+  bootCheck = pkgs.writeShellApplication {
+    name = "duck-boot-check";
+    runtimeInputs = [ pkgs.coreutils ];
+    text = builtins.readFile ../../../../bin/duck-boot-check.sh;
+  };
 in {
   services.prometheus.exporters.shellyplug.targets = [ ];
   services.udev.extraRules = ''
@@ -227,6 +232,11 @@ in {
   '';
 
   system.autoUpgrade.enable = true;
+  system.preSwitchChecks.duckBoot = ''
+    case "$2" in
+      check|switch|test) ${lib.getExe bootCheck} /run/booted-system "$1" ;;
+    esac
+  '';
 
   services.withings2intervals = {
     enable = false;

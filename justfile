@@ -14,7 +14,23 @@ dry-run $host:
 	nixos-rebuild-ng dry-activate --flake .#{{host}} --target-host {{host}} --build-host {{host}} --no-reexec --sudo
 
 deploy $host: (copy host)
-	nixos-rebuild-ng switch --flake .#{{host}} --target-host {{host}} --build-host {{host}} --no-reexec --sudo
+  #!/usr/bin/env bash
+  set -euo pipefail
+  args=(--flake ".#$host" --target-host "$host" --build-host "$host" --no-reexec --sudo)
+
+  if [[ "$host" == duck ]]; then
+    nixos-rebuild-ng boot "${args[@]}"
+    ssh "$host" bash -s -- /run/booted-system /nix/var/nix/profiles/system < bin/duck-boot-check.sh || {
+      result=$?
+      if [[ "$result" == 1 ]]; then
+        printf 'The Duck generation is staged for its next reboot.\n'
+        exit 0
+      fi
+      exit "$result"
+    }
+  fi
+
+  exec nixos-rebuild-ng switch "${args[@]}"
 
 check-clean:
 	if [ -n "$(git status --porcelain)" ]; then echo -e "\e[31merror\e[0m: git tree is dirty. Refusing to copy configuration." >&2; exit 1; fi

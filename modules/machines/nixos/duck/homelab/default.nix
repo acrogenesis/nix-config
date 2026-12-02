@@ -104,7 +104,7 @@ in {
         extraPaths = [ "${hl.mounts.merged}/Media/Photos" ];
       };
       keycloak = {
-        enable = true;
+        enable = false;
         dbPasswordFile = config.age.secrets.keycloakDbPasswordFile.path;
         cloudflared = {
           tunnelId = "a219d447-9e7d-4ff9-a066-43a5e46e38cb";

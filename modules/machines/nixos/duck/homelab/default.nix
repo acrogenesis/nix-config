@@ -150,6 +150,9 @@ in {
         enable = true;
         secretKeyFile = config.age.secrets.grafanaSecretKey.path;
       };
+      # Watches archy (Valiot's k3s host) from a different site, so a power or internet loss
+      # there still raises an alert (ntfy).
+      uptime-kuma.enable = true;
       homeassistant.enable = true;
       matter-server.enable = true;
       jellyfin = {

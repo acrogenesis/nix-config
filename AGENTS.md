@@ -38,6 +38,14 @@ the CLI version. For other flake commands that need the private input, pass
 - Keep `docs/removed-services.md` in sync with config changes (add items when disabling, remove when re-enabling).
 - Mention new secrets or hardware requirements in `nix-private/README.md`.
 
+## Key learnings (2026-12-05)
+
+- Use a digest-only image reference for pinned Podman containers. Podman rejects
+  the combined `name:tag@sha256:…` form. Record the release tag in a comment.
+- Hermes loads site settings from `/etc/hermes/config.yaml`. Mount the listener
+  and trusted proxy settings there so the password and model setup commands
+  can still write the profile under `/opt/data`.
+
 ## Key learnings (2026-11-15)
 
 - Glances 4.5.9 replaces insecure python-jose with PyJWT. Its SMART tests need

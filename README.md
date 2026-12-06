@@ -33,6 +33,7 @@ Very much a work in progress.
 |<img src='https://cdn.jsdelivr.net/gh/selfhst/icons/svg/flaresolverr.svg' width=32 height=32>|FlareSolverr|Proxy server to bypass Cloudflare protection|Arr|
 |<img src='https://cdn.jsdelivr.net/gh/selfhst/icons/svg/grafana.svg' width=32 height=32>|Grafana|Platform for data analytics and monitoring|Observability|
 |<img src='https://cdn.jsdelivr.net/gh/selfhst/icons/svg/bookstack.svg' width=32 height=32>|Grimmory|Self-hosted digital library|Media|
+|<img src='https://cdn.jsdelivr.net/gh/selfhst/icons/svg/hermes-agent.svg' width=32 height=32>|Hermes Agent|Personal AI agent workspace|Services|
 |<img src='https://cdn.jsdelivr.net/gh/selfhst/icons/svg/home-assistant.svg' width=32 height=32>|Home Assistant|Home automation platform|Smart Home|
 |<img src='https://cdn.jsdelivr.net/gh/selfhst/icons/svg/immich.svg' width=32 height=32>|Immich|Self-hosted photo and video management solution|Media|
 |<img src='https://cdn.jsdelivr.net/gh/selfhst/icons/svg/jellyfin.svg' width=32 height=32>|Jellyfin|The Free Software Media System|Media|
@@ -53,6 +54,23 @@ Very much a work in progress.
 
 <!-- END SERVICE LIST -->
 
+### Hermes Agent on Duck
+
+After [updating Duck](#updating-duck), run these commands on Duck to set your
+Hermes sign-in password and connect your preferred model provider. Hermes
+keeps the web listener closed until you set up sign-in.
+
+```sh
+sudo podman exec -it hermes hermes dashboard password --username acrogenesis
+sudo podman exec -it hermes hermes model
+sudo systemctl restart podman-hermes
+```
+
+From the LAN or over Duck’s Tailscale route, open <https://hermes.rebelduck.cc>
+and sign in as `acrogenesis`. In Hermes Desktop, use the same address under
+**Settings → Gateways → Add connection → Remote gateway** and choose **Sign in**.
+Sessions, workspace files, and provider credentials persist in `/var/lib/hermes`.
+
 ## Backups
 
 Duck’s restic jobs are wired through `modules/homelab/backup`, which automatically includes every enabled homelab service that declares a `configDir` or `dataDir`. For this host that resolves to the following application state directories:
@@ -62,6 +80,7 @@ Duck’s restic jobs are wired through `modules/homelab/backup`, which automatic
 - `/var/lib/deluge`
 - `/var/lib/flaresolverr`
 - `/var/lib/grimmory`
+- `/var/lib/hermes`
 - `/var/lib/jellyfin`
 - `/var/lib/jellyseerr`
 - `/var/lib/keycloak`

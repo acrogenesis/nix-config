@@ -121,6 +121,7 @@ in {
         mediaDir = "${hl.mounts.merged}/Media/Photos";
       };
       invoiceplane = { enable = false; };
+      hermes.enable = true;
       homepage = {
         enable = true;
         # misc = [

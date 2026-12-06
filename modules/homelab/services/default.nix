@@ -84,6 +84,7 @@
     ./deluge
     #./deemix
     ./grimmory
+    ./hermes
     ./homepage
     ./immich
     ./invoiceplane

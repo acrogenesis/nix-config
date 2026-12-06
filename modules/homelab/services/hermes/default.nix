@@ -1,6 +1,17 @@
 { config, lib, pkgs, ... }:
 let
   cfg = config.homelab.services.hermes;
+  desktopHost = "hermes-desktop.${config.homelab.baseDomain}";
+  proxy = port: {
+    useACMEHost = config.homelab.baseDomain;
+    extraConfig = ''
+      @trusted remote_ip private_ranges 100.64.0.0/10
+      handle @trusted {
+        reverse_proxy 127.0.0.1:${toString port}
+      }
+      respond 403
+    '';
+  };
   # Use Hermes' managed settings so model selection and credentials stay writable.
   settings = pkgs.writeText "hermes-config.yaml" ''
     webapp:
@@ -9,6 +20,7 @@ let
       port: 9120
       public_url: "https://${cfg.url}"
     dashboard:
+      public_url: "https://${desktopHost}"
       trusted_proxies:
         - 10.88.0.1  # Host Caddy via the default Podman bridge
   '';
@@ -52,21 +64,16 @@ in {
       image =
         "docker.io/nousresearch/hermes-agent@sha256:0baca7f8fc79c3cac0b06d3537e8d2e98b5ee1283f2d7d73a763d42cabfa579b";
       cmd = [ "gateway" "run" ];
-      ports = [ "127.0.0.1:9120:9120" ];
+      environment.HERMES_DASHBOARD = "1";
+      ports = [ "127.0.0.1:9119:9119" "127.0.0.1:9120:9120" ];
       volumes = [
         "${cfg.configDir}:/opt/data"
         "${settings}:/etc/hermes/config.yaml:ro"
       ];
     };
-    services.caddy.virtualHosts.${cfg.url} = {
-      useACMEHost = config.homelab.baseDomain;
-      extraConfig = ''
-        @trusted remote_ip private_ranges 100.64.0.0/10
-        handle @trusted {
-          reverse_proxy 127.0.0.1:9120
-        }
-        respond 403
-      '';
+    services.caddy.virtualHosts = {
+      ${cfg.url} = proxy 9120;
+      ${desktopHost} = proxy 9119;
     };
   };
 }

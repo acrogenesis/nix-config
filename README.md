@@ -67,8 +67,10 @@ sudo systemctl restart podman-hermes
 ```
 
 From the LAN or over Duck’s Tailscale route, open <https://hermes.rebelduck.cc>
-and sign in as `acrogenesis`. In Hermes Desktop, use the same address under
-**Settings → Gateways → Add connection → Remote gateway** and choose **Sign in**.
+and sign in as `acrogenesis`. In Hermes Desktop, open **Settings → Gateways**,
+choose **Remote gateway**, and enter `https://hermes-desktop.rebelduck.cc`.
+Choose **Sign in**, use the same account, then **Save and reconnect**. This
+address serves the dashboard login that the packaged Desktop client recognizes.
 Sessions, workspace files, and provider credentials persist in `/var/lib/hermes`.
 
 ## Backups

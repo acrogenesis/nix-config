@@ -60,9 +60,9 @@ in {
     systemd.tmpfiles.rules = [ "d ${cfg.configDir} 0700 10000 10000 -" ];
     virtualisation.podman.enable = true;
     virtualisation.oci-containers.containers.hermes = {
-      # v0.23.6 multi-architecture index. Podman accepts a digest on its own.
+      # v0.23.6-desktop includes TigerVNC, Xfce and Chromium for Bot Screen.
       image =
-        "docker.io/nousresearch/hermes-agent@sha256:0baca7f8fc79c3cac0b06d3537e8d2e98b5ee1283f2d7d73a763d42cabfa579b";
+        "docker.io/nousresearch/hermes-agent@sha256:458f6f0e3f78fb304d26045f8aada75044ccb7475c0245444bfae59b2a1102f9";
       cmd = [ "gateway" "run" ];
       environment.HERMES_DASHBOARD = "1";
       ports = [ "127.0.0.1:9119:9119" "127.0.0.1:9120:9120" ];

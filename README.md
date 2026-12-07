@@ -72,6 +72,8 @@ choose **Remote gateway**, and enter `https://hermes-desktop.rebelduck.cc`.
 Choose **Sign in**, use the same account, then **Save and reconnect**. This
 address serves the dashboard login that the packaged Desktop client recognizes.
 Sessions, workspace files, and provider credentials persist in `/var/lib/hermes`.
+To view a bot's desktop on Duck, open **Screen** for that bot in Hermes Desktop
+and choose **Start screen**. The Docker image includes TigerVNC, Xfce and Chromium.
 
 ## Backups
 

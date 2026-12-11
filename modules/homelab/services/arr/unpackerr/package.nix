@@ -1,11 +1,11 @@
 { lib, stdenvNoCC, fetchurl, versionCheckHook }:
 stdenvNoCC.mkDerivation rec {
   pname = "unpackerr";
-  version = "1.0.1";
+  version = "1.1.0";
   src = fetchurl {
     url =
       "https://github.com/Unpackerr/unpackerr/releases/download/v${version}/unpackerr_${version}_linux_amd64.tar.gz";
-    hash = "sha256-o/fuT8+KWSfG+2l/RpZEMNmy6QHjS98hGQ+6TVZbDKQ=";
+    hash = "sha256-Cg3ZCl5NCelF4Q9g2W4cv7Fkriutt/7bdYrrvL4eSRo=";
   };
   sourceRoot = ".";
   installPhase = ''

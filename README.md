@@ -154,7 +154,7 @@ maintained unstable input instead of its former 24.11 dependencies.
 Duck's `packages.nix` temporarily supplies newer stable releases where the
 channel lags, including Glances, Nextcloud, Seerr, Grafana, OpenSSH, Nix,
 Paperless, Prowlarr and Unpackerr. The overrides yield to nixpkgs when it catches
-up. Glances 4.5.9 replaces insecure `python-jose` with PyJWT, and Seerr 3.5.2
+up. Glances follows the 4.5.x security branch for Homepage’s v4 API. Seerr 3.5.2
 includes upstream security fixes. No insecure-package exception is required.
 Paperless uses its matching upstream frontend and required Python dependencies.
 The shared OpenSSH overlay also updates the clients used by Mosh and Restic.
@@ -168,7 +168,7 @@ directory on `/var/lib` or `/persist`, and snapshot `rpool/nixos/var/lib` and
 `rpool/nixos/persist`. `/var/backup` is erased by the root rollback at reboot.
 In particular:
 
-- Grimmory uses LinuxServer MariaDB 11.8.9. Its database unit waits for SQL and
+- Grimmory uses LinuxServer MariaDB 11.8.10. Its database unit waits for SQL and
   runs `mariadb-upgrade` before starting Grimmory. Stop Grimmory before replacing
   an existing database image, and retain a pre-upgrade database backup.
 - The Matter service uses `ghcr.io/matter-js/matterjs-server:stable`, replacing

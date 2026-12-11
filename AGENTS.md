@@ -38,6 +38,13 @@ the CLI version. For other flake commands that need the private input, pass
 - Keep `docs/removed-services.md` in sync with config changes (add items when disabling, remove when re-enabling).
 - Mention new secrets or hardware requirements in `nix-private/README.md`.
 
+## Key learnings (2026-12-10)
+
+- Duck's Nextcloud apps come from the NixOS generation. Enabling the separate
+  store updater while the app store is disabled makes its systemd timer fail.
+- Shelly Exporter 3.3.0 requires Java 25 for both Maven and the running exporter.
+  Set `mvnJdk` and use the same JDK in the service wrapper.
+
 ## Key learnings (2026-12-05)
 
 - Use a digest-only image reference for pinned Podman containers. Podman rejects

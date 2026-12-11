@@ -31,11 +31,11 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1796714488,
-        "narHash": "sha256-Rqaz1v9f/BxQ3kXZ9CN5MrQdXRuDrOxaBOTW2T55keo=",
+        "lastModified": 1796933459,
+        "narHash": "sha256-UhhCcievNB5A2Gt8SWNMTkJ3GEETpuq9heVkY8ZMmOM=",
         "owner": "Tenzer",
         "repo": "alga",
-        "rev": "6ef6efca152fbf54bdf9f3688d930f951f4c4b18",
+        "rev": "c7df8276f7e776c72a122242ecd4358c58b519a9",
         "type": "github"
       },
       "original": {
@@ -836,11 +836,11 @@
         "treefmt-nix": "treefmt-nix_2"
       },
       "locked": {
-        "lastModified": 1796923480,
-        "narHash": "sha256-qZKeHschrCoStJuxQ6hVJpm8edDp1PhtK8e32Ec4wAA=",
+        "lastModified": 1796925550,
+        "narHash": "sha256-PtGGKAwOOypCAGcsbML9coVSedWJdyNlj+UGjWvFJBc=",
         "owner": "teslamate-org",
         "repo": "teslamate",
-        "rev": "5cda690a097082f20f12402505a08b7d62c16df7",
+        "rev": "c00be8e709724ed5ffe01eba655ff6475d09032b",
         "type": "github"
       },
       "original": {

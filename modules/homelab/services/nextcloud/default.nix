@@ -78,7 +78,7 @@ in {
       configureRedis = true;
       maxUploadSize = "64G";
       https = true;
-      autoUpdateApps.enable = true;
+      # Built-in and extra apps are updated with the NixOS generation.
       extraAppsEnable = true;
       extraApps = with config.services.nextcloud.package.packages.apps; {
         inherit calendar contacts mail notes tasks;

@@ -7,40 +7,18 @@
 
   nixpkgs.overlays = [
     (_final: prev: {
-      # Glances 4.5.9 replaces the insecure python-jose dependency with PyJWT.
-      glances = if lib.versionOlder prev.glances.version "4.5.9" then
+      # Homepage uses the v4 API. Follow the maintained Glances 4 security branch.
+      glances = if lib.versionOlder prev.glances.version "4.5.10" then
         prev.glances.overridePythonAttrs (old: {
-          version = "4.5.9";
+          version = "4.5.10";
           src = prev.fetchFromGitHub {
             owner = "nicolargo";
             repo = "glances";
-            tag = "v4.5.9";
-            hash = "sha256-CvT9GQ29xXTVxC7V2nGmfDhHLsAtF61+XMMLG8cmHww=";
+            tag = "v4.5.10";
+            hash = "sha256-Xi+ei6gWwwwLR2qIOJa5KNCuy5P41SVT9xmeMDehMpk=";
           };
-          dependencies = builtins.filter
-            (dependency: lib.getName dependency != "python-jose")
-            old.dependencies ++ [ prev.python3Packages.pyjwt ];
-          # The upstream SMART tests import this optional plugin dependency.
-          nativeCheckInputs = (old.nativeCheckInputs or [ ])
-            ++ [ prev.python3Packages.pysmart ];
-          # Keep every browser/security assertion, but wait for API readiness.
-          postPatch = (old.postPatch or "") + ''
-            substituteInPlace tests/test_browser_restful.py \
-              --replace-fail '    time.sleep(5)' '    deadline = time.monotonic() + 30
-                while time.monotonic() < deadline:
-                    if pid.poll() is not None:
-                        raise RuntimeError(f"Glances browser exited with code {pid.returncode}")
-                    try:
-                        if requests.get(f"{URL}/serverslist", timeout=1).ok:
-                            break
-                    except requests.exceptions.RequestException:
-                        pass
-                    time.sleep(0.1)
-                else:
-                    pid.terminate()
-                    pid.wait(timeout=5)
-                    raise RuntimeError("Glances browser API was not ready within 30 seconds")'
-          '';
+          # Wait for the test servers before checking API behavior.
+          patches = (old.patches or [ ]) ++ [ ./glances-wait-for-api.patch ];
         })
       else
         prev.glances;
@@ -57,13 +35,13 @@
       else
         prev.openssh;
 
-      nextcloud35 = if lib.versionOlder prev.nextcloud35.version "35.0.3" then
+      nextcloud35 = if lib.versionOlder prev.nextcloud35.version "35.0.4" then
         prev.nextcloud35.overrideAttrs {
-          version = "35.0.3";
+          version = "35.0.4";
           src = prev.fetchurl {
             url =
-              "https://download.nextcloud.com/server/releases/nextcloud-35.0.3.tar.bz2";
-            hash = "sha256-WEAUQM6Bt/jURajCqAJ1crYW74NZL5axIf0V7Ioa7TU=";
+              "https://download.nextcloud.com/server/releases/nextcloud-35.0.4.tar.bz2";
+            hash = "sha256-USumGliqAz1Cwf5nJjfCbDgmt4aE4YJg8UR6VdPR1ew=";
           };
         }
       else
@@ -88,22 +66,9 @@
       else
         prev.seerr;
 
-      grafana = if lib.versionOlder prev.grafana.version "13.3.1" then
-        prev.grafana.overrideAttrs (finalAttrs: old: {
-          version = "13.3.1";
-          src = prev.fetchFromGitHub {
-            owner = "grafana";
-            repo = "grafana";
-            tag = "v13.3.1";
-            hash = "sha256-sv8RHis7EioA2AmaLMfuBfIVuq0P8Hn7det741x+DfY=";
-          };
-          vendorHash = "sha256-LCvahHjznJcC04bT2eyRkpe5z7tIQLGQ+FqUmqjrxJQ=";
-          offlineCache = prev.yarn-berry_4-fetcher.fetchYarnBerryDeps {
-            inherit (finalAttrs) src;
-            inherit (old) missingHashes;
-            hash = "sha256-MG3ugZgGmZwlU7ZJzwIhH7c/eJLdkzbR3ZsZllf7/dQ=";
-          };
-        })
+      grafana = if lib.versionOlder prev.grafana.version "13.4.0" then
+        prev.callPackage
+        ../../../homelab/services/monitoring/grafana/package.nix { }
       else
         prev.grafana;
 
@@ -168,7 +133,7 @@
       pkgs.prowlarr;
 
   homelab.services.unpackerr.package =
-    if lib.versionOlder pkgs.unpackerr.version "1.0.1" then
+    if lib.versionOlder pkgs.unpackerr.version "1.1.0" then
       pkgs.callPackage ../../../homelab/services/arr/unpackerr/package.nix { }
     else
       pkgs.unpackerr;

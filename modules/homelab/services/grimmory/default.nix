@@ -25,7 +25,7 @@ in {
     };
     databaseImage = lib.mkOption {
       type = lib.types.str;
-      default = "lscr.io/linuxserver/mariadb:11.8.9";
+      default = "lscr.io/linuxserver/mariadb:11.8.10";
       description = "MariaDB container image for ${service}.";
     };
     configDir = lib.mkOption {

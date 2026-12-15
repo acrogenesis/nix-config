@@ -707,11 +707,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797364807,
-        "narHash": "sha256-SBzJ2ueTc67T45Vs9vQJAtmcppqgwvHsngJLfV2gtic=",
+        "lastModified": 1797369184,
+        "narHash": "sha256-hratiJ2lSq7t47moW3c+dFcfwJiZAoDqPv0f+ui53dM=",
         "owner": "acrogenesis",
         "repo": "refun",
-        "rev": "1c59d61b17f371f0f80687178583b12df7ca6f99",
+        "rev": "5ef0238545b22505d10890187917a141d3c4955d",
         "type": "github"
       },
       "original": {

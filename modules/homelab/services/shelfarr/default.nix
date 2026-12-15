@@ -72,11 +72,18 @@ in {
       inherit (cfg) image;
       autoStart = true;
       ports = [ "${toString cfg.port}:8080" ];
+      # Audiobookshelf runs on the host, and Shelfarr's library check compares
+      # its output paths with ABS folders as plain strings. The libraries are
+      # therefore also mounted at their host paths; /audiobooks and /ebooks
+      # stay for file paths already recorded in Shelfarr's database.
       volumes = [
         "${cfg.configDir}:/rails/storage"
         "${cfg.audiobookDir}:/audiobooks"
         "${cfg.ebookDir}:/ebooks"
         "${cfg.downloadDir}:/downloads"
+      ] ++ lib.unique [
+        "${cfg.audiobookDir}:${cfg.audiobookDir}"
+        "${cfg.ebookDir}:${cfg.ebookDir}"
       ];
       environment = {
         HTTP_PORT = "8080";

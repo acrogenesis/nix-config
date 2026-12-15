@@ -767,11 +767,11 @@
     "secrets": {
       "flake": false,
       "locked": {
-        "lastModified": 1796520660,
-        "narHash": "sha256-rnuR73rKg65pAyfbQLkw9z+8lA4p0j/kDNcXcqcvZSg=",
+        "lastModified": 1797368785,
+        "narHash": "sha256-bkqe3ClcdLxJs9P1UL+lIzbLnoGHUPYQ6OKmW+d0wd0=",
         "ref": "refs/heads/main",
-        "rev": "0f00eefabb51cf925f5b8f47d99caadcea0a139d",
-        "revCount": 33,
+        "rev": "f4fc81761a2928940ede8d9eb725e15076c71a63",
+        "revCount": 34,
         "type": "git",
         "url": "ssh://git@github.com/acrogenesis/nix-private.git"
       },

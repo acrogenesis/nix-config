@@ -14,8 +14,13 @@ in {
     cacheDir = lib.mkOption {
       type = lib.types.str;
       default = "${cfg.configDir}/cache";
-      description =
-        "Persistent cache directory for Jellyfin and Native Trickplay assets.";
+      description = "Persistent directory for Jellyfin's general cache.";
+    };
+    trickplayDir = lib.mkOption {
+      type = lib.types.str;
+      readOnly = true;
+      default = "${cfg.configDir}/native-trickplay";
+      description = "Persistent directory for Native Trickplay previews.";
     };
     url = lib.mkOption {
       type = lib.types.str;
@@ -83,12 +88,12 @@ in {
         dataDir = cfg.configDir;
         cacheDir = cfg.cacheDir;
       };
-      # Preserve any Native Trickplay work produced before the cache became
-      # persistent. This is a no-op after the first successful migration.
+      # Jellyfin's daily cleanup removes files older than 30 days anywhere
+      # under cacheDir, even if the plugin still considers them valid.
       systemd.services.jellyfin-cache-migration = {
-        description = "Migrate Jellyfin's legacy Native Trickplay cache";
+        description = "Configure and migrate Native Trickplay previews";
         before = [ "jellyfin.service" ];
-        unitConfig.RequiresMountsFor = cfg.cacheDir;
+        unitConfig.RequiresMountsFor = [ cfg.configDir cfg.cacheDir ];
         serviceConfig = {
           Type = "oneshot";
           User = homelab.user;
@@ -96,23 +101,22 @@ in {
           TimeoutStartSec = "30min";
         };
         script = ''
-          legacy=${lib.escapeShellArg "${legacyCacheDir}/native-trickplay"}
-          destination=${lib.escapeShellArg "${cfg.cacheDir}/native-trickplay"}
-          staging=${
-            lib.escapeShellArg "${cfg.cacheDir}/.native-trickplay-migration"
+          exec ${lib.getExe pkgs.python3} ${./migrate_trickplay.py} ${
+            lib.escapeShellArgs [
+              "${cfg.configDir}/plugins/configurations/Jellyfin.Plugin.NativeTrickplay.xml"
+              cfg.trickplayDir
+              "${cfg.cacheDir}/native-trickplay"
+              "${legacyCacheDir}/native-trickplay"
+            ]
           }
-
-          if [[ -d "$legacy" && ! -e "$destination" ]]; then
-            echo "Migrating Native Trickplay cache to $destination"
-            ${pkgs.coreutils}/bin/mkdir -p "$staging"
-            ${pkgs.coreutils}/bin/cp -a --reflink=auto "$legacy"/. "$staging"/
-            ${pkgs.coreutils}/bin/mv -T "$staging" "$destination"
-          fi
         '';
       };
       systemd.services.jellyfin = {
         after = [ "jellyfin-cache-migration.service" ];
         requires = [ "jellyfin-cache-migration.service" ];
+        # Changing an inactive oneshot alone doesn't restart a running server.
+        restartTriggers =
+          [ config.systemd.services.jellyfin-cache-migration.script ];
       };
       systemd.services.jellyfin.serviceConfig.Environment = [
         "JELLYFIN_WEB_DIR=${pkgs.jellyfin-web}/share/jellyfin-web"

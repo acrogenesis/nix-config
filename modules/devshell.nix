@@ -9,6 +9,12 @@
       python ${./misc/mover}/test_permissions.py
       touch $out
     '';
+    checks.jellyfin-trickplay = pkgs.runCommand "jellyfin-trickplay-check" {
+      nativeBuildInputs = [ pkgs.python313 ];
+    } ''
+      python -B ${./homelab/services/jellyfin}/test_migrate_trickplay.py
+      touch $out
+    '';
     treefmt = {
       projectRootFile = "flake.nix";
       settings.global.excludes = [ "*.lock" ".gitignore" "secrets/*" ];

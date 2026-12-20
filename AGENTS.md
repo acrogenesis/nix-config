@@ -38,6 +38,13 @@ the CLI version. For other flake commands that need the private input, pass
 - Keep `docs/removed-services.md` in sync with config changes (add items when disabling, remove when re-enabling).
 - Mention new secrets or hardware requirements in `nix-private/README.md`.
 
+## Key learnings (2026-12-20)
+
+- Jellyfin's daily cache cleanup deletes files by modification time after 30 days.
+  Native Trickplay's `CacheDirectory` is the exact preview directory, not its
+  parent. Keep it outside `services.jellyfin.cacheDir` and out of both Restic
+  jobs. Run the migration as the Jellyfin user before the server starts.
+
 ## Key learnings (2026-12-10)
 
 - Duck's Nextcloud apps come from the NixOS generation. Enabling the separate
@@ -133,10 +140,8 @@ the CLI version. For other flake commands that need the private input, pass
   `EncoderPreset`, then falls back to software transcoding. Duck declares NVENC
   through `services.jellyfin.hardwareAcceleration` and enables
   `forceEncodingConfig` so each start gets a schema-valid configuration.
-- Duck's immutable root rollback erases `/var/cache` on every reboot. Jellyfin's
-  cache therefore lives below its persistent data directory, and the one-shot
-  `jellyfin-cache-migration` unit preserves an existing Native Trickplay cache
-  on the first deployment. Keep that generated cache excluded from Restic.
+- Duck's immutable root rollback erases `/var/cache` on every reboot. Keep
+  Jellyfin's general cache and Native Trickplay previews on persistent storage.
 - NixOS only adds its default Paperless user to the generated Redis instance's
   socket group. Duck runs Paperless as the shared homelab user, so the Paperless
   module must explicitly add that user to

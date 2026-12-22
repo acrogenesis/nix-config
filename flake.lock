@@ -350,11 +350,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797815796,
-        "narHash": "sha256-DVhh6FBWhNCP/NzgtHKktI8FXm163JDjpX1DCwShFcg=",
+        "lastModified": 1797920665,
+        "narHash": "sha256-yZuW6rHmTeupJsav/wrLQDd98EelpRHY67BN71h4G/A=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "1292bd7ad19090ec8257dbbc5ad5eda19e065f0a",
+        "rev": "69436795f4d77a0db0af50be012a19f746a44517",
         "type": "github"
       },
       "original": {
@@ -836,11 +836,11 @@
         "treefmt-nix": "treefmt-nix_2"
       },
       "locked": {
-        "lastModified": 1797676946,
-        "narHash": "sha256-WFJe3x24hhXV/m8+D6kMUSs+HP78b3T76QDlZCh52O8=",
+        "lastModified": 1797878589,
+        "narHash": "sha256-fCES1ZzjZghabOGzTNhus5z1pmsupeHOMT2EoR05DDU=",
         "owner": "teslamate-org",
         "repo": "teslamate",
-        "rev": "433d8d29566ca54a4c7f74d9a9bf5d4519915488",
+        "rev": "9824f0103dd92ddc3cbb3a911e18a7cce3681a8a",
         "type": "github"
       },
       "original": {

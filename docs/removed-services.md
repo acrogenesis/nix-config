@@ -18,6 +18,9 @@
 - **Keycloak**, **Nextcloud**, **Vaultwarden**, **Paperless**, **Navidrome**, **Miniflux**, **Microbin**, **Radicale**, **InvoicePlane**, **WireGuard netns**
   These homelab services are currently disabled. Their `.age` secrets are commented out; re-enable them only after you recreate the necessary secrets and infrastructure (Cloudflare tunnels, databases, etc.).
 
+- **pgBackRest repository for Valiot's Postgres**
+  The databases moved from archy to AWS and their backups go to S3. The `pgbackrest` SFTP account, its bind mount, its MACs in sshd and the 1.2 TB in the repository are gone. The first switch without them leaves two empty folders to delete by hand, `/mnt/mergerfs_slow/pgbackrest` and `/var/lib/pgbackrest-sftp`.
+
 - **Additional data drive**
   SnapRAID is configured for two data disks plus one parity disk. `Data3` remains commented out until you install another drive.
 

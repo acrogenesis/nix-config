@@ -43,8 +43,8 @@ in {
   fileSystems.${hl.mounts.slow} = {
     # Explicitly list the mergerfs branches; globbing won't be expanded by systemd.
     # systemd cannot see the branches in the device either, so each pool names the
-    # mounts it needs. Otherwise it can come up empty before its disks at boot, and
-    # the pgBackRest bind mount fails (2026-12-19).
+    # mounts it needs. Otherwise it can come up empty before its disks at boot
+    # (2026-12-19).
     device = "/mnt/data1:/mnt/data2";
     options = [
       "category.create=mfs"

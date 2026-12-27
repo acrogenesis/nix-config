@@ -12,13 +12,6 @@ let
   timeMachineRepositories =
     map (name: "${hl.mounts.slow}/Backups/TimeMachine/${name}")
     timeMachineClients;
-  # pgBackRest repository for the Valiot Postgres databases on archy, written over
-  # SFTP. It lives on the parity-protected HDD array, outside every Restic path, so
-  # it is not shipped to Backblaze, and outside the Samba shares.
-  pgbackrestRepository = "${hl.mounts.slow}/pgbackrest";
-  # sshd chroots only into root-owned paths, and the mergerfs mount belongs to the
-  # share account, so the chroot is on /var/lib with the repository bound into it.
-  pgbackrestChroot = "/var/lib/pgbackrest-sftp";
   hardDrives = [
     "/dev/disk/by-label/Data1"
     "/dev/disk/by-label/Data2"
@@ -263,20 +256,13 @@ in {
     user = hl.user;
     group = hl.group;
     percentageFree = 60;
-    # The mover hands everything else on both pools to the share account. The
-    # pgBackRest repository must stay with its own account, or archy's Postgres
-    # servers can no longer write WAL or backups to it.
-    excludedPaths = map (name: "Backups/TimeMachine/${name}") timeMachineClients
-      ++ [ "pgbackrest" ];
+    excludedPaths = map (name: "Backups/TimeMachine/${name}") timeMachineClients;
   };
 
   # Encrypted client repositories belong to the SSH backup account, not
   # the shared media account. Restore ownership at boot and activation.
   systemd.tmpfiles.rules = [
     "d ${hl.mounts.slow}/Backups/TimeMachine 0775 ${hl.user} ${hl.group} - -"
-    "d ${pgbackrestRepository} 0750 pgbackrest pgbackrest - -"
-    "d ${pgbackrestChroot} 0755 root root - -"
-    "d ${pgbackrestChroot}/repo 0750 pgbackrest pgbackrest - -"
   ] ++ lib.concatMap (repository: [
     "d ${repository} 0700 acrogenesis acrogenesis - -"
     "Z ${repository} - acrogenesis acrogenesis - -"
@@ -287,45 +273,6 @@ in {
       restrict,command="internal-sftp" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICOY06WLgwsDxmWOIXvdbrztBEA3HqEklAz1KKYILOJX time-machine@machy''
   ];
 
-  # Archy's Postgres servers push WAL and backups here with pgBackRest
-  # (repo1-type=sftp). The account can only use SFTP inside its chroot.
-  users.groups.pgbackrest = { };
-  users.users.pgbackrest = {
-    isSystemUser = true;
-    group = "pgbackrest";
-    home = "/var/empty";
-    shell = "${pkgs.shadow}/bin/nologin";
-    openssh.authorizedKeys.keys = [
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIB/MvLptoZtmsHPQjzShclu/GkpdYL1eLHPsDizEq3t7 pgbackrest@archy"
-    ];
-  };
-  # pgBackRest's libssh2 (1.10, in the Postgres image) has no encrypt-then-MAC
-  # support, and sshd cannot set MACs per Match block. Keep the default ETM MACs
-  # first so every modern client still negotiates them; the plain HMACs come last.
-  services.openssh.settings.Macs = [
-    "hmac-sha2-512-etm@openssh.com"
-    "hmac-sha2-256-etm@openssh.com"
-    "umac-128-etm@openssh.com"
-    "hmac-sha2-512"
-    "hmac-sha2-256"
-  ];
-  services.openssh.extraConfig = ''
-    Match User pgbackrest
-      ChrootDirectory ${pgbackrestChroot}
-      ForceCommand internal-sftp -d /repo
-      AllowTcpForwarding no
-      AllowAgentForwarding no
-      AllowStreamLocalForwarding no
-      PermitTunnel no
-      PermitTTY no
-      X11Forwarding no
-  '';
-  fileSystems."${pgbackrestChroot}/repo" = {
-    device = pgbackrestRepository;
-    fsType = "none";
-    options =
-      [ "bind" "nofail" "x-systemd.requires-mounts-for=${hl.mounts.slow}" ];
-  };
   systemd.services.systemd-tmpfiles-setup.unitConfig.RequiresMountsFor =
     [ hl.mounts.slow ];
 

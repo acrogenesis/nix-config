@@ -144,5 +144,9 @@ in {
         '';
       };
     };
+    # These two run resolvconf, which signals avahi. If that arrives before avahi
+    # is ready, avahi dies and nothing starts it again.
+    systemd.services.avahi-daemon.after =
+      [ "resolvconf.service" "network-local-commands.service" ];
   };
 }

@@ -5,11 +5,15 @@ let
   cacheDir = "${cfg.configDir}/.cache";
   eggCacheDir = "${cacheDir}/Python-Eggs";
   ns = hl.services.wireguard-netns.namespace;
-  delugePackage = pkgs.deluge-2_x.override {
+  delugePackage = (pkgs.deluge-2_x.override {
     # Deluge 2.2.0 still imports pkg_resources, which setuptools 82 removed.
     python3Packages = pkgs.python3Packages // {
       setuptools = pkgs.python3Packages.setuptools_80;
     };
+  }).overridePythonAttrs {
+    # nixpkgs rejects a package not named like its project. Fixed there on
+    # 2026-12-26 (NixOS/nixpkgs#607276): remove this once nixos-unstable has it.
+    pname = "deluge";
   };
 in {
   options.homelab.services.deluge = {

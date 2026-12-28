@@ -256,7 +256,8 @@ in {
     user = hl.user;
     group = hl.group;
     percentageFree = 60;
-    excludedPaths = map (name: "Backups/TimeMachine/${name}") timeMachineClients;
+    excludedPaths =
+      map (name: "Backups/TimeMachine/${name}") timeMachineClients;
   };
 
   # Encrypted client repositories belong to the SSH backup account, not
